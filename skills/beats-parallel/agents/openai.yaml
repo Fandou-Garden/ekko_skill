@@ -1,0 +1,7 @@
+interface:
+  display_name: "Beats 并行开发"
+  short_description: "由 GPT 拆分与验收，让 Beats 模型并行生成可独立验证的代码"
+  default_prompt: "使用 $beats-parallel 拆分当前任务，让 Beats 并行生成代码，由主 GPT 整合、测试和验收。"
+
+policy:
+  allow_implicit_invocation: true
