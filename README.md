@@ -36,3 +36,24 @@ python3 -m unittest discover -s tests -v
 - [执行流程与异常处理](skills/beats-parallel/SKILL.md)
 - [模型分工和验收建议](skills/beats-parallel/references/models.md)
 - [14 个模型的输入和输出配置](docs/model-limits.md)
+
+## DSH 调用 DataWorks Data Agent
+
+[Data Agent 技能](skills/data-agent/SKILL.md) 通过阿里云 Python SDK 创建、追问和回读云端会话。适用于已开通 Data Agent 且具有会话 API 权限的账号。以下命令在仓库根目录执行，建议使用 Python 3.12。
+
+```sh
+root="${DSH_HOME:-$HOME/.dsh}"
+mkdir -p "$root/skills" "$root/venvs"
+cp -R skills/data-agent "$root/skills/"
+python3 -m venv "$root/venvs/data-agent"
+"$root/venvs/data-agent/bin/python" -m pip install -r skills/data-agent/requirements.txt
+```
+
+在 DSH 启动环境设置 DATAWORKS_REGION 和 DATAWORKS_PROJECT_ID。使用受控环境注入 ALIBABA_CLOUD_ACCESS_KEY_ID、ALIBABA_CLOUD_ACCESS_KEY_SECRET 和临时凭证所需的 ALIBABA_CLOUD_SECURITY_TOKEN。不要把凭证写入仓库。示例采用标准公网区域端点。
+
+```sh
+"$root/skills/data-agent/run" check
+printf '%s\n' '请只回复 OK，不访问业务数据' | "$root/skills/data-agent/run" ask
+```
+
+首次提问会创建云端会话并可能计费。使用输出中的 SessionId 继续 ask 或 load。同一会话沿用创建时的空间。只读指令无法强制隔离权限，请限制 RAM 和云端 Agent 的实际授权。技能仅传递标准输入中的文字，不自动上传工作区文件。
